@@ -1,0 +1,33 @@
+[project]
+name = "backend-rest-api"
+version = "0.1.0"
+description = "Task Management REST API using FastAPI and SQLAlchemy"
+requires-python = ">=3.9"
+
+[tool.ruff]
+line-length = 88
+target-version = "py39"
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # Pyflakes
+    "I",    # isort
+    "C",    # flake8-comprehensions
+    "B",    # flake8-bugbear
+]
+ignore = [
+    "E501",  # line too long, handled by formatter
+    "W191",  # indentation contains tabs
+]
+exclude = [
+    ".git",
+    "venv",
+    "__pycache__",
+    "build",
+    "dist",
+    ".venv",
+    "alembic",
+]
+
+[tool.ruff.per-file-ignores]
+"__init__.py" = ["F401"]
