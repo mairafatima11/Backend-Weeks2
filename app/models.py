@@ -11,12 +11,14 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, nullable=False, index=True)
     email = Column(String, unique=True, nullable=False, index=True)
+    password_hash = Column(String, nullable=False)
+    role = Column(String, default="user", nullable=False, index=True)  # admin, user
     created_at = Column(DateTime, default=datetime.utcnow)
 
     tasks = relationship("Task", back_populates="user", cascade="all, delete-orphan")
 
     def __repr__(self):
-        return f"<User(id={self.id}, name={self.name}, email={self.email})>"
+        return f"<User(id={self.id}, name={self.name}, email={self.email}, role={self.role})>"
 
 
 class Task(Base):
