@@ -1,11 +1,12 @@
 from datetime import timedelta
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.database import get_db
-from app.crud import UserCRUD
 from app import schemas
-from app.auth import create_access_token, ACCESS_TOKEN_EXPIRE_MINUTES
+from app.auth import ACCESS_TOKEN_EXPIRE_MINUTES, create_access_token
+from app.crud import UserCRUD
+from app.database import get_db
 from app.dependencies import get_current_user
 
 router = APIRouter(prefix="/auth", tags=["auth"])

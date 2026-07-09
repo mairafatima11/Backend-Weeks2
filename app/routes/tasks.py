@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.database import get_db
-from app.crud import TaskCRUD, UserCRUD
 from app import schemas
+from app.crud import TaskCRUD, UserCRUD
+from app.database import get_db
 from app.dependencies import get_current_user
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
@@ -11,7 +11,7 @@ router = APIRouter(prefix="/tasks", tags=["tasks"])
 
 @router.post("", response_model=schemas.Task, status_code=status.HTTP_201_CREATED)
 def create_task(
-    task: schemas.TaskCreate, 
+    task: schemas.TaskCreate,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
@@ -22,7 +22,7 @@ def create_task(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You can only create your own tasks",
         )
-    
+
     user = UserCRUD.get_user(db, task.user_id)
     if not user:
         raise HTTPException(
@@ -62,7 +62,7 @@ def get_all_tasks(
 
 @router.get("/{task_id}", response_model=schemas.Task)
 def get_task(
-    task_id: int, 
+    task_id: int,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
@@ -73,21 +73,21 @@ def get_task(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Task not found",
         )
-    
+
     # Users can only view their own tasks unless they're admin
     if current_user.id != task.user_id and current_user.role != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You can only view your own tasks",
         )
-    
+
     return task
 
 
 @router.put("/{task_id}", response_model=schemas.Task)
 def update_task(
-    task_id: int, 
-    task_update: schemas.TaskUpdate, 
+    task_id: int,
+    task_update: schemas.TaskUpdate,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
@@ -98,14 +98,14 @@ def update_task(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Task not found",
         )
-    
+
     # Users can only update their own tasks unless they're admin
     if current_user.id != task.user_id and current_user.role != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You can only update your own tasks",
         )
-    
+
     task = TaskCRUD.update_task(db, task_id, task_update)
     if not task:
         raise HTTPException(
@@ -117,7 +117,7 @@ def update_task(
 
 @router.delete("/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_task(
-    task_id: int, 
+    task_id: int,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
@@ -128,13 +128,13 @@ def delete_task(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Task not found",
         )
-    
+
     if current_user.id != task.user_id and current_user.role != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You can only delete your own tasks",
         )
-    
+
     success = TaskCRUD.delete_task(db, task_id)
     if not success:
         raise HTTPException(

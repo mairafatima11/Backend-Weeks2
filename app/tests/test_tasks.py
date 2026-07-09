@@ -2,11 +2,10 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from app import models
 
-from app.main import app
+from app import models
 from app.database import Base, get_db
-from app import schemas
+from app.main import app
 
 SQLALCHEMY_TEST_DATABASE_URL = "sqlite:///./test.db"
 engine = create_engine(

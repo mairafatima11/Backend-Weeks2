@@ -1,10 +1,10 @@
 from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from .database import get_db
 from .auth import decode_token
 from .crud import UserCRUD
+from .database import get_db
 
 security = HTTPBearer()
 
@@ -18,14 +18,14 @@ async def get_current_user(
     """
     token = credentials.credentials
     token_data = decode_token(token)
-    
+
     if token_data is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired token",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    
+
     user = UserCRUD.get_user(db, user_id=token_data.user_id)
     if user is None:
         raise HTTPException(
@@ -33,7 +33,7 @@ async def get_current_user(
             detail="User not found",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    
+
     return user
 
 

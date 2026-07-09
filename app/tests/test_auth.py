@@ -3,10 +3,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from app.main import app
 from app.database import Base, get_db
-from app.crud import UserCRUD
-from app import schemas
+from app.main import app
 
 SQLALCHEMY_TEST_DATABASE_URL = "sqlite:///./test_auth.db"
 engine = create_engine(
@@ -118,7 +116,7 @@ def test_login_success():
             "password": "secure_password_123"
         },
     )
-    
+
     # Login
     response = client.post(
         "/auth/login",
@@ -159,7 +157,7 @@ def test_login_wrong_password():
             "password": "secure_password_123"
         },
     )
-    
+
     # Try to login with wrong password
     response = client.post(
         "/auth/login",
@@ -182,7 +180,7 @@ def test_get_current_user_with_valid_token():
             "password": "secure_password_123"
         },
     )
-    
+
     login_response = client.post(
         "/auth/login",
         json={
@@ -226,7 +224,7 @@ def test_refresh_token():
             "password": "secure_password_123"
         },
     )
-    
+
     login_response = client.post(
         "/auth/login",
         json={
@@ -235,7 +233,7 @@ def test_refresh_token():
         },
     )
     token = login_response.json()["access_token"]
-    
+
     # Refresh token
     response = client.post(
         "/auth/refresh",
@@ -280,7 +278,7 @@ def test_create_task_with_valid_auth():
             "password": "secure_password_123"
         },
     )
-    
+
     login_response = client.post(
         "/auth/login",
         json={
@@ -315,7 +313,7 @@ def test_user_cannot_create_task_for_another_user():
             "password": "secure_password_123"
         },
     ).json()
-    
+
     client.post(
         "/auth/register",
         json={
@@ -324,7 +322,7 @@ def test_user_cannot_create_task_for_another_user():
             "password": "secure_password_456"
         },
     )
-    
+
     login_response = client.post(
         "/auth/login",
         json={
@@ -333,7 +331,7 @@ def test_user_cannot_create_task_for_another_user():
         },
     )
     token = login_response.json()["access_token"]
-    
+
     response = client.post(
         "/tasks",
         json={

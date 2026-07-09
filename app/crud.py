@@ -1,5 +1,5 @@
-from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from . import models, schemas
 from .auth import AuthService
@@ -11,8 +11,8 @@ class UserCRUD:
         """Create a new user with hashed password"""
         password_hash = AuthService.hash_password(user.password)
         db_user = models.User(
-            name=user.name, 
-            email=user.email, 
+            name=user.name,
+            email=user.email,
             password_hash=password_hash,
             role="user"
         )
@@ -98,7 +98,7 @@ class TaskCRUD:
             .offset(skip)
             .limit(limit)
             .all()
-        )  
+        )
 
     @staticmethod
     def update_task(

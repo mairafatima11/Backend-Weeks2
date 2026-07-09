@@ -13,8 +13,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from app.main import app
 from app.database import Base, get_db
+from app.main import app
 
 SQLALCHEMY_TEST_DATABASE_URL = "sqlite:///./test_integration.db"
 engine = create_engine(
@@ -83,7 +83,7 @@ def test_happy_path_user_registration():
             "password": "secure_password_123"
         },
     )
-    
+
     assert response.status_code == 201
     user = response.json()
     assert user["email"] == "john@example.com"
@@ -100,7 +100,7 @@ def test_happy_path_user_login(registered_user):
             "password": "secure_password_123"
         },
     )
-    
+
     assert response.status_code == 200
     token_data = response.json()
     assert "access_token" in token_data
@@ -151,7 +151,7 @@ def test_happy_path_full_crud_workflow(registered_user, authenticated_token):
     assert update_response.status_code == 200
     updated_task = update_response.json()
     assert updated_task["description"] == "Finish the internship project by Friday"
-    assert updated_task["title"] == "Complete Project"  
+    assert updated_task["title"] == "Complete Project"
     complete_response = client.put(
         f"/tasks/{task_id}",
         json={"completed": True},
@@ -168,7 +168,7 @@ def test_happy_path_full_crud_workflow(registered_user, authenticated_token):
         },
         headers=headers
     )
-    
+
     list_response = client.get(
         "/tasks",
         headers=headers
@@ -184,7 +184,7 @@ def test_happy_path_user_task_retrieval(registered_user, authenticated_token):
     """Test user can retrieve their tasks through the user endpoint"""
     user_id = registered_user["id"]
     headers = {"Authorization": f"Bearer {authenticated_token}"}
-    
+
     # Create tasks
     client.post(
         "/tasks",
@@ -200,7 +200,7 @@ def test_happy_path_user_task_retrieval(registered_user, authenticated_token):
         f"/users/{user_id}/tasks",
         headers=headers
     )
-    
+
     assert response.status_code == 200
     tasks = response.json()
     assert len(tasks) == 2
@@ -211,7 +211,7 @@ def test_happy_path_delete_task(registered_user, authenticated_token):
     """Test the happy path for deleting a task"""
     user_id = registered_user["id"]
     headers = {"Authorization": f"Bearer {authenticated_token}"}
-    
+
     create_response = client.post(
         "/tasks",
         json={"title": "To Delete", "user_id": user_id},
@@ -241,13 +241,13 @@ def test_multi_user_task_isolation():
         },
     )
     user1_id = user1_response.json()["id"]
-    
+
     login1_response = client.post(
         "/auth/login",
         json={"email": "user1@example.com", "password": "secure_password_123"}
     )
     token1 = login1_response.json()["access_token"]
-    
+
     user2_response = client.post(
         "/auth/register",
         json={
@@ -257,38 +257,38 @@ def test_multi_user_task_isolation():
         },
     )
     user2_id = user2_response.json()["id"]
-    
+
     login2_response = client.post(
         "/auth/login",
         json={"email": "user2@example.com", "password": "secure_password_456"}
     )
     token2 = login2_response.json()["access_token"]
-    
+
     headers1 = {"Authorization": f"Bearer {token1}"}
     headers2 = {"Authorization": f"Bearer {token2}"}
-    
+
     task1_response = client.post(
         "/tasks",
         json={"title": "User 1 Task", "user_id": user1_id},
         headers=headers1
     )
     task1_id = task1_response.json()["id"]
-    
+
     task2_response = client.post(
         "/tasks",
         json={"title": "User 2 Task", "user_id": user2_id},
         headers=headers2
     )
     task2_id = task2_response.json()["id"]
-    
+
     user1_tasks = client.get("/tasks", headers=headers1).json()
     assert len(user1_tasks) == 1
     assert user1_tasks[0]["title"] == "User 1 Task"
-    
+
     user2_tasks = client.get("/tasks", headers=headers2).json()
     assert len(user2_tasks) == 1
     assert user2_tasks[0]["title"] == "User 2 Task"
-    
+
     access_response = client.get(
         f"/tasks/{task1_id}",
         headers=headers2
@@ -300,19 +300,19 @@ def test_happy_path_token_refresh_workflow(authenticated_token):
     """Test the token refresh workflow"""
     old_token = authenticated_token
     headers = {"Authorization": f"Bearer {old_token}"}
-    
+
     response = client.get("/auth/me", headers=headers)
     assert response.status_code == 200
-    
+
     refresh_response = client.post(
         "/auth/refresh",
         headers=headers
     )
     assert refresh_response.status_code == 200
     new_token = refresh_response.json()["access_token"]
-    
+
     assert new_token != old_token
-   
+
     new_headers = {"Authorization": f"Bearer {new_token}"}
     response = client.get("/auth/me", headers=new_headers)
     assert response.status_code == 200

@@ -1,11 +1,12 @@
 import logging
+
 from fastapi import FastAPI
-from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.database import Base, engine
 from app.middleware import RequestLoggingMiddleware
-from app.routes import users, tasks, auth
+from app.routes import auth, tasks, users
 
 logging.basicConfig(
     level=logging.INFO,

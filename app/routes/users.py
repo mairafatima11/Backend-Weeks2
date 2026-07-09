@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.database import get_db
-from app.crud import UserCRUD
 from app import schemas
-from app.dependencies import get_current_user, get_current_admin
+from app.crud import UserCRUD
+from app.database import get_db
+from app.dependencies import get_current_admin, get_current_user
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -24,8 +24,8 @@ def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
 
 @router.get("", response_model=list[schemas.User])
 def get_all_users(
-    skip: int = 0, 
-    limit: int = 100, 
+    skip: int = 0,
+    limit: int = 100,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
@@ -36,7 +36,7 @@ def get_all_users(
 
 @router.get("/{user_id}", response_model=schemas.User)
 def get_user(
-    user_id: int, 
+    user_id: int,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
@@ -47,20 +47,20 @@ def get_user(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found",
         )
-    
+
     # Users can only view their own profile unless they're admin
     if current_user.id != user_id and current_user.role != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You can only view your own profile",
         )
-    
+
     return user
 
 
 @router.get("/{user_id}/tasks", response_model=list[schemas.Task])
 def get_user_tasks(
-    user_id: int, 
+    user_id: int,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
@@ -72,7 +72,7 @@ def get_user_tasks(
             detail="User not found",
         )
 
-   
+
     if current_user.id != user_id and current_user.role != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -85,8 +85,8 @@ def get_user_tasks(
 
 @router.get("", response_model=list[schemas.User])
 def list_all_users(
-    skip: int = 0, 
-    limit: int = 100, 
+    skip: int = 0,
+    limit: int = 100,
     db: Session = Depends(get_db),
     current_admin = Depends(get_current_admin)
 ):
