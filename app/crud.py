@@ -1,14 +1,21 @@
-from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from . import models, schemas
+from .auth import AuthService
 
 
 class UserCRUD:
     @staticmethod
     def create_user(db: Session, user: schemas.UserCreate) -> models.User:
-        """Create a new user"""
-        db_user = models.User(name=user.name, email=user.email)
+        """Create a new user with hashed password"""
+        password_hash = AuthService.hash_password(user.password)
+        db_user = models.User(
+            name=user.name,
+            email=user.email,
+            password_hash=password_hash,
+            role="user"
+        )
         db.add(db_user)
         try:
             db.commit()
@@ -19,9 +26,13 @@ class UserCRUD:
         return db_user
 
     @staticmethod
-    def get_user(db: Session, user_id: int) -> models.User | None:
-        """Get user by ID"""
-        return db.query(models.User).filter(models.User.id == user_id).first()
+    def get_user(db: Session, user_id: int = None, email: str = None) -> models.User | None:
+        """Get user by ID or email"""
+        if user_id:
+            return db.query(models.User).filter(models.User.id == user_id).first()
+        elif email:
+            return db.query(models.User).filter(models.User.email == email).first()
+        return None
 
     @staticmethod
     def get_user_by_email(db: Session, email: str) -> models.User | None:
@@ -37,6 +48,16 @@ class UserCRUD:
     def get_user_tasks(db: Session, user_id: int) -> list[models.Task]:
         """Get all tasks for a specific user"""
         return db.query(models.Task).filter(models.Task.user_id == user_id).all()
+
+    @staticmethod
+    def authenticate_user(db: Session, email: str, password: str) -> models.User | None:
+        """Authenticate user by email and password"""
+        user = UserCRUD.get_user_by_email(db, email)
+        if not user:
+            return None
+        if not AuthService.verify_password(password, user.password_hash):
+            return None
+        return user
 
 
 class TaskCRUD:
@@ -63,6 +84,21 @@ class TaskCRUD:
     def get_all_tasks(db: Session, skip: int = 0, limit: int = 100) -> list[models.Task]:
         """Get all tasks with pagination"""
         return db.query(models.Task).offset(skip).limit(limit).all()
+    @staticmethod
+    def get_tasks_by_user(
+        db: Session,
+        user_id: int,
+        skip: int = 0,
+        limit: int = 100,
+    ) -> list[models.Task]:
+        """Get all tasks for a specific user"""
+        return (
+            db.query(models.Task)
+            .filter(models.Task.user_id == user_id)
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
 
     @staticmethod
     def update_task(

@@ -1,6 +1,7 @@
-from pydantic import BaseModel, EmailStr, Field
 from datetime import datetime
-from typing import Optional, List
+from typing import List, Optional
+
+from pydantic import BaseModel, EmailStr, Field
 
 
 class TaskBase(BaseModel):
@@ -34,11 +35,17 @@ class UserBase(BaseModel):
 
 
 class UserCreate(UserBase):
-    pass
+    password: str = Field(..., min_length=8, description="User password (min 8 chars)")
+
+
+class UserLogin(BaseModel):
+    email: EmailStr = Field(..., description="User email")
+    password: str = Field(..., description="User password")
 
 
 class User(UserBase):
     id: int
+    role: str
     created_at: datetime
 
     class Config:
@@ -50,3 +57,15 @@ class UserWithTasks(User):
 
     class Config:
         from_attributes = True
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+    user: User
+
+
+class TokenData(BaseModel):
+    email: Optional[str] = None
+    user_id: Optional[int] = None
+    role: Optional[str] = None
